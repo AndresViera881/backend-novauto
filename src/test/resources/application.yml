@@ -1,0 +1,37 @@
+# =====================================================================
+# Configuración para TESTS.
+# La URL/credenciales de datasource las inyecta Testcontainers vía
+# @ServiceConnection, así que aquí NO se fijan. Solo ajustamos Flyway/JPA.
+# =====================================================================
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate   # Flyway crea el esquema; Hibernate solo valida
+    properties:
+      hibernate:
+        format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+# Valores dummy para que los beans que leen estas propiedades (JwtService,
+# CloudinaryConfig) puedan construirse en tests de contexto completo.
+novauto:
+  security:
+    jwt:
+      secret: clave-de-prueba-para-tests-de-integracion-de-32bytes-minimo
+      access-expiration-ms: 900000
+      refresh-expiration-ms: 604800000
+  cloudinary:
+    cloud-name: test
+    api-key: test
+    api-secret: test
+    upload-folder: novauto-test
+
+cors:
+  allowed-origins: http://localhost:4200
+
+logging:
+  level:
+    org.testcontainers: INFO
+    com.novauto.erp: DEBUG

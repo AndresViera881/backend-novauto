@@ -1,0 +1,60 @@
+# =====================================================================
+# NOVAUTO ERP — Configuración principal
+# =====================================================================
+spring:
+  application:
+    name: novauto-erp
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/novauto}
+    username: ${DB_USER:novauto}
+    password: ${DB_PASSWORD:novauto}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # 'validate': Hibernate NO modifica el esquema; Flyway es la única
+      # fuente de verdad del DDL. Solo valida que las entidades coincidan.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+    open-in-view: false   # buena práctica: evita lazy loading en la capa web
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+# ---------------------------------------------------------------------
+# Configuración de seguridad JWT (valores propios de la app)
+# ---------------------------------------------------------------------
+novauto:
+  security:
+    jwt:
+      # Clave secreta para firmar el JWT (HS256). En producción usar variable
+      # de entorno con una clave de al menos 256 bits.
+      secret: ${JWT_SECRET:CAMBIAR_ESTA_CLAVE_POR_UNA_DE_AL_MENOS_32_BYTES_EN_PRODUCCION}
+      # Access token corto (15 min) según decisión de arquitectura.
+      access-expiration-ms: 900000       # 15 minutos
+      # Refresh token largo (7 días).
+      refresh-expiration-ms: 604800000   # 7 días
+  cloudinary:
+    cloud-name: ${CLOUDINARY_CLOUD_NAME:tu_cloud_name}
+    api-key: ${CLOUDINARY_API_KEY:tu_api_key}
+    api-secret: ${CLOUDINARY_API_SECRET:tu_api_secret}
+    upload-folder: novauto   # carpeta raíz en Cloudinary
+
+# CORS: origen del frontend Angular
+cors:
+  allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    org.springframework.security: INFO
+    com.novauto.erp: DEBUG
